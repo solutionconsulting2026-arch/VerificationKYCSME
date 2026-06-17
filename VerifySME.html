@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SME KYC & CDD Verification Report</title>
+<style>
+:root{
+  --f:'Poppins',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,monospace;
+  --ink:#111827;--ink2:#1F2937;--ink3:#374151;
+  --muted:#6B7280;--muted2:#9CA3AF;
+  --line:#E5E7EB;--line2:#F3F4F6;--bg:#FFFFFF;--surf:#F9FAFB;
+
+  --acc:#1D4ED8;--acc-lt:#EFF6FF;--acc-dk:#1E40AF;--acc-md:#DBEAFE;
+  --grn:#059669;--grn-lt:#ECFDF5;--grn-bd:#6EE7B7;
+  --amb:#D97706;--amb-lt:#FFFBEB;--amb-bd:#FCD34D;
+  --red:#DC2626;--red-lt:#FEF2F2;--red-bd:#FCA5A5;
+  --gry:#6B7280;--gry-lt:#F3F4F6;--gry-bd:#D1D5DB;
+
+  --r:10px;--r-sm:7px;
+  --sh:0 1px 2px rgba(0,0,0,.06),0 2px 8px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--f);font-size:13px;line-height:1.55;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh;overflow:auto}
+
+/* ── TOP BAR ── */
+.topbar{background:#fff;border-bottom:1px solid var(--line);flex:none;z-index:60}
+.topbar-in{padding:0 24px;display:flex;align-items:center;gap:20px;height:52px}
+.brand{display:flex;align-items:center;gap:9px;text-decoration:none;color:inherit;flex:none}
+.brand-icon{width:30px;height:30px;background:var(--acc);border-radius:7px;display:grid;place-items:center;color:#fff}
+.brand-icon svg{width:16px;height:16px}
+.brand-name{font-weight:700;font-size:13.5px;line-height:1.2}
+.brand-sub{font-size:10.5px;color:var(--muted);font-weight:400}
+.top-divider{width:1px;height:28px;background:var(--line);flex:none}
+.top-meta{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.tm{display:flex;flex-direction:column}
+.tm-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2);font-weight:600}
+.tm-v{font-size:12px;font-weight:600;color:var(--ink2)}
+.tm-v.mono{font-family:var(--mono);font-size:11.5px}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+
+/* overall status chip in topbar */
+.ov-chip{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:11.5px;font-weight:600;white-space:nowrap;border:1px solid}
+.ov-chip .dot{width:7px;height:7px;border-radius:50%}
+.ov-chip.pass{background:var(--grn-lt);color:var(--grn);border-color:var(--grn-bd)}
+.ov-chip.pass .dot{background:var(--grn)}
+.ov-chip.review{background:var(--amb-lt);color:var(--amb);border-color:var(--amb-bd)}
+.ov-chip.review .dot{background:var(--amb)}
+.ov-chip.flag{background:var(--red-lt);color:var(--red);border-color:var(--red-bd)}
+.ov-chip.flag .dot{background:var(--red)}
+.ov-chip.pending{background:var(--gry-lt);color:var(--gry);border-color:var(--gry-bd)}
+.ov-chip.pending .dot{background:var(--gry)}
+
+/* ── ENTITY STRIP ── */
+.ent-strip{border-bottom:1px solid var(--line);background:var(--surf);flex:none;padding:10px 24px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ent-ava{width:38px;height:38px;border-radius:9px;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700;font-size:14px;flex:none}
+.ent-name-wrap{flex:1;min-width:0}
+.ent-name{font-size:15px;font-weight:700;line-height:1.25}
+.ent-badges{display:flex;gap:5px;flex-wrap:wrap;margin-top:3px}
+.badge{font-size:10.5px;font-weight:500;padding:1.5px 7px;border-radius:4px;background:var(--line2);color:var(--ink3)}
+.ent-kpis{display:flex;gap:0;border-left:1px solid var(--line)}
+.kpi{padding:0 16px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2);font-weight:600;display:block}
+.kpi-v{font-size:12.5px;font-weight:700;color:var(--ink)}
+.kpi-v.mono{font-family:var(--mono);font-size:12px;font-weight:500}
+
+/* ── APP BODY ── */
+.app-body{display:flex;flex:1;overflow:hidden}
+
+/* ── LEFT NAV ── */
+.leftnav{width:222px;flex:none;border-right:1px solid var(--line);background:#fff;overflow-y:auto;display:flex;flex-direction:column}
+.nav-section-label{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted2);font-weight:700;padding:12px 16px 6px}
+.navbtn{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:pointer;border:none;background:transparent;width:100%;text-align:left;font-family:var(--f);transition:background .12s;border-left:3px solid transparent;position:relative}
+.navbtn:hover{background:var(--line2)}
+.navbtn.active{background:var(--acc-lt);border-left-color:var(--acc)}
+.navbtn .nb-num{font-family:var(--mono);font-size:10px;color:var(--muted2);width:18px;flex:none;font-weight:500}
+.navbtn.active .nb-num{color:var(--acc-dk)}
+.navbtn .nb-label{font-size:12px;font-weight:500;color:var(--ink3);flex:1;line-height:1.3}
+.navbtn.active .nb-label{font-weight:600;color:var(--acc-dk)}
+.navbtn .nb-chip{width:8px;height:8px;border-radius:50%;flex:none}
+.navbtn .nb-chip.pass{background:var(--grn)}
+.navbtn .nb-chip.review{background:var(--amb)}
+.navbtn .nb-chip.flag{background:var(--red)}
+.navbtn .nb-chip.pending{background:var(--gry-bd)}
+
+/* nav score summary at bottom */
+.nav-score{border-top:1px solid var(--line);padding:14px 16px;margin-top:auto}
+.nav-score-num{font-size:28px;font-weight:700;line-height:1;color:var(--gry)}
+.nav-score-label{font-size:10px;color:var(--muted2);font-weight:500;margin-top:2px}
+.nav-band{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.nav-progress{height:4px;background:var(--line2);border-radius:2px;overflow:hidden;margin-top:8px}
+.nav-progress-inner{height:100%;border-radius:2px;transition:width .7s ease}
+.nav-cdd{font-size:11.5px;font-weight:600;margin-top:8px;color:var(--ink3)}
+.nav-cdd span{color:var(--muted);font-weight:400}
+
+/* ── CONTENT PANEL ── */
+.content-panel{flex:1;overflow-y:auto;background:#fff}
+.tab-pane{display:none;padding:0}
+.tab-pane.active{display:block}
+
+/* ── PANEL HEADER ── */
+.pane-header{padding:16px 24px 0;border-bottom:1px solid var(--line);background:#fff;position:sticky;top:0;z-index:10}
+.pane-title-row{display:flex;align-items:center;gap:10px;padding-bottom:12px}
+.pane-num{font-family:var(--mono);font-size:11px;color:var(--muted2);font-weight:500}
+.pane-title{font-size:16px;font-weight:700;flex:1}
+.src-tags{display:flex;gap:4px;flex-wrap:wrap}
+.src{font-size:10px;font-weight:600;padding:2px 7px;border-radius:4px;letter-spacing:.02em}
+.src.gov{background:var(--acc-lt);color:var(--acc-dk)}
+.src.priv{background:var(--line2);color:var(--ink3)}
+.pane-sub{font-size:11.5px;color:var(--muted);padding-bottom:10px}
+
+/* ── STATUS CHIPS ── */
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+.chip .dot{width:5px;height:5px;border-radius:50%}
+.chip.pass{background:var(--grn-lt);color:var(--grn)} .chip.pass .dot{background:var(--grn)}
+.chip.review{background:var(--amb-lt);color:var(--amb)} .chip.review .dot{background:var(--amb)}
+.chip.flag{background:var(--red-lt);color:var(--red)} .chip.flag .dot{background:var(--red)}
+.chip.pending{background:var(--gry-lt);color:var(--gry)} .chip.pending .dot{background:var(--gry)}
+
+/* status pill (clickable) */
+.pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;cursor:pointer;border:1px solid transparent;white-space:nowrap;font-family:var(--f);transition:filter .1s}
+.pill:hover{filter:brightness(.96)}
+.pill .dot{width:5px;height:5px;border-radius:50%}
+.pill.pass{background:var(--grn-lt);color:var(--grn);border-color:var(--grn-bd)} .pill.pass .dot{background:var(--grn)}
+.pill.review{background:var(--amb-lt);color:var(--amb);border-color:var(--amb-bd)} .pill.review .dot{background:var(--amb)}
+.pill.flag{background:var(--red-lt);color:var(--red);border-color:var(--red-bd)} .pill.flag .dot{background:var(--red)}
+.pill.pending{background:var(--gry-lt);color:var(--gry);border-color:var(--gry-bd)} .pill.pending .dot{background:var(--gry)}
+
+/* ── GRID LAYOUTS ── */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line)}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line)}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--line)}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}.g5{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
+.gc{background:#fff;padding:12px 16px}
+.gc-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted2);font-weight:700;display:block;margin-bottom:3px}
+.gc-v{font-size:13px;font-weight:600;color:var(--ink)}
+.gc-v.mono{font-family:var(--mono);font-size:12px;font-weight:500}
+.gc-v.grn{color:var(--grn)} .gc-v.red{color:var(--red)} .gc-v.amb{color:var(--amb)} .gc-v.gry{color:var(--gry)}
+
+/* ── SECTION BLOCK ── */
+.block{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin:16px 24px}
+.block-head{background:var(--surf);padding:10px 16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}
+.block-head h4{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+.block-body{background:#fff}
+
+/* ── KV TABLE ── */
+.kv{width:100%;border-collapse:collapse}
+.kv tr{border-bottom:1px solid var(--line2)}
+.kv tr:last-child{border-bottom:0}
+.kv td{padding:9px 16px;vertical-align:top;font-size:12.5px}
+.kv td:first-child{color:var(--muted);font-weight:500;width:200px;white-space:nowrap}
+.kv td b{font-weight:600;color:var(--ink)}
+.kv td .mono{font-family:var(--mono);font-size:12px}
+.kv th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted2);text-align:left;padding:8px 12px;background:var(--surf);white-space:nowrap;border-bottom:1px solid var(--line)}
+
+/* ── DATA TABLE ── */
+.dt{width:100%;border-collapse:collapse;font-size:12px}
+.dt thead tr{background:var(--surf)}
+.dt th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--muted2);text-align:left;padding:8px 12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.dt td{padding:9px 12px;vertical-align:middle;border-bottom:1px solid var(--line2);color:var(--ink2)}
+.dt tr:last-child td{border-bottom:0}
+.dt td.mono{font-family:var(--mono);font-size:11.5px}
+.dt td.right{text-align:right}
+.dt td b{font-weight:600;color:var(--ink)}
+
+/* ── CHECK ROWS ── */
+.chk-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:start;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.chk-row:last-child{border-bottom:0}
+.chk-label{font-size:12.5px;font-weight:600;color:var(--ink2)}
+.chk-val{font-size:12px;color:var(--muted);margin-top:2px}
+.chk-note{font-size:11.5px;color:var(--amb);margin-top:4px;font-weight:500}
+.chk-note.red{color:var(--red)}
+
+/* ── CONDUCT STRIP ── */
+.cstrip{display:flex;gap:3px;flex-wrap:wrap}
+.cm{width:24px;height:28px;border-radius:4px;display:grid;place-items:center;font-family:var(--mono);font-size:10.5px;font-weight:600;border:1px solid;flex:none}
+.cm.c0{background:var(--grn-lt);color:var(--grn);border-color:var(--grn-bd)}
+.cm.c1{background:var(--amb-lt);color:var(--amb);border-color:var(--amb-bd)}
+.cm.c2{background:var(--amb-lt);color:var(--amb);border-color:var(--amb-bd)}
+.cm.c3{background:var(--red-lt);color:var(--red);border-color:var(--red-bd)}
+.clegend{font-size:10.5px;color:var(--muted2);margin-top:5px}
+
+/* ── PARTIES ── */
+.party-row{display:grid;grid-template-columns:34px 1fr auto;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line2)}
+.party-row:last-child{border-bottom:0}
+.pava{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;flex:none}
+.pava.a{background:#1D4ED8}.pava.b{background:#0F766E}.pava.c{background:#6D28D9}.pava.d{background:#B45309}
+.pm b{font-size:12.5px;font-weight:600;display:block;line-height:1.3}
+.pm span{font-size:11.5px;color:var(--muted)}
+.ptags{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.ptag{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;background:var(--line2);color:var(--ink3);white-space:nowrap}
+.ptag.blue{background:var(--acc-lt);color:var(--acc-dk)}
+.ptag.red{background:var(--red-lt);color:var(--red)}
+.ptag.grn{background:var(--grn-lt);color:var(--grn)}
+.ptag.amb{background:var(--amb-lt);color:var(--amb)}
+
+/* ── SCORE BAR ── */
+.sbar-wrap{display:flex;align-items:center;gap:10px;margin:5px 0}
+.sbar-label{font-size:11.5px;color:var(--muted);width:72px;flex:none}
+.sbar-track{flex:1;height:7px;background:var(--line2);border-radius:4px;overflow:hidden}
+.sbar-fill{height:100%;border-radius:4px}
+.sbar-num{font-family:var(--mono);font-size:12px;font-weight:600;width:40px;text-align:right;flex:none}
+
+/* type tags */
+.ftype{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;background:var(--acc-lt);color:var(--acc-dk)}
+.ftype.amb{background:var(--amb-lt);color:var(--amb)}
+.ftype.red{background:var(--red-lt);color:var(--red)}
+.fstat{font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px}
+.fstat.active{background:var(--grn-lt);color:var(--grn)}
+.fstat.closed{background:var(--gry-lt);color:var(--gry)}
+
+/* ── DECISION FOOTER ── */
+.dec-footer{border-top:1px solid var(--line);background:var(--surf);padding:12px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;flex:none}
+.dec-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--muted2)}
+.dec-btns{display:flex;gap:8px;flex-wrap:wrap}
+.dbt{border:1px solid var(--line);background:#fff;cursor:pointer;font-family:var(--f);font-weight:600;font-size:12px;padding:8px 14px;border-radius:8px;color:var(--ink2);display:flex;align-items:center;gap:7px;transition:background .12s}
+.dbt:hover{background:var(--line2)}
+.dbt .di{width:20px;height:20px;border-radius:5px;display:grid;place-items:center;font-size:12px;flex:none}
+.dbt.grn{background:var(--grn);border-color:var(--grn);color:#fff}
+.dbt.grn:hover{filter:brightness(.96);background:var(--grn)}
+.dbt.rec{box-shadow:0 0 0 2px var(--acc)}
+.dec-rec-text{font-size:12px;color:var(--muted);flex:1;min-width:200px}
+.dec-rec-text b{color:var(--ink2)}
+.signoff-bar{border-top:1px solid var(--line);padding:8px 24px;background:#fff;font-size:11px;color:var(--muted2);flex:none}
+.signoff-bar b{color:var(--muted)}
+
+/* toast */
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:9px;font-size:12.5px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.22);opacity:0;pointer-events:none;transition:all .25s ease;z-index:999;display:flex;align-items:center;gap:8px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast-dot{width:6px;height:6px;border-radius:50%;background:var(--grn)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.001ms!important;transition-duration:.001ms!important}}
+</style>
+</head>
+<body>
+
+
+
+
+
+<!-- ══ APP BODY ══ -->
+<div class="app-body">
+
+  <!-- LEFT NAV -->
+  <nav class="leftnav">
+    <div class="nav-section-label">Verification Modules</div>
+    <button class="navbtn active" data-tab="t-identity">
+      <span class="nb-num">01</span><span class="nb-label">Business Identity</span><span class="nb-chip pending" id="nc-identity"></span>
+    </button>
+    <button class="navbtn" data-tab="t-ubo">
+      <span class="nb-num">02</span><span class="nb-label">Directors &amp; UBOs</span><span class="nb-chip pending" id="nc-ubo"></span>
+    </button>
+    <button class="navbtn" data-tab="t-ekyc">
+      <span class="nb-num">03</span><span class="nb-label">e-KYC / Identity</span><span class="nb-chip pending" id="nc-ekyc"></span>
+    </button>
+    <button class="navbtn" data-tab="t-ccris">
+      <span class="nb-num">04</span><span class="nb-label">CCRIS Credit Report</span><span class="nb-chip pending" id="nc-ccris"></span>
+    </button>
+    <button class="navbtn" data-tab="t-bureau">
+      <span class="nb-num">05</span><span class="nb-label">Credit Bureau &amp; SME Score</span><span class="nb-chip pending" id="nc-bureau"></span>
+    </button>
+    <button class="navbtn" data-tab="t-sanctions">
+      <span class="nb-num">06</span><span class="nb-label">Sanctions Screening</span><span class="nb-chip pending" id="nc-sanctions"></span>
+    </button>
+    <button class="navbtn" data-tab="t-pep">
+      <span class="nb-num">07</span><span class="nb-label">PEP Screening</span><span class="nb-chip pending" id="nc-pep"></span>
+    </button>
+    <button class="navbtn" data-tab="t-adverse">
+      <span class="nb-num">08</span><span class="nb-label">Adverse Media</span><span class="nb-chip pending" id="nc-adverse"></span>
+    </button>
+    <button class="navbtn" data-tab="t-sof">
+      <span class="nb-num">09</span><span class="nb-label">Source of Funds</span><span class="nb-chip pending" id="nc-sof"></span>
+    </button>
+    <button class="navbtn" data-tab="t-rba">
+      <span class="nb-num">10</span><span class="nb-label">Risk Rating &amp; CDD</span><span class="nb-chip pending" id="nc-rba"></span>
+    </button>
+
+    <!-- Sidebar score -->
+    <div class="nav-score">
+      <div class="nav-score-num" id="nsNum">—</div>
+      <div class="nav-score-label">Risk Index</div>
+      <div class="nav-band pending" id="nsBand" style="background:var(--gry-lt);color:var(--gry)">Pending</div>
+      <div class="nav-progress"><div class="nav-progress-inner" id="nsProgress" style="width:0%;background:var(--gry-bd)"></div></div>
+      <div class="nav-cdd" style="margin-top:8px"><span>CDD Level: </span><span id="nsCdd">—</span></div>
+      <div class="nav-cdd"><span>Sactions/PEP: </span><span id="nsSanc">—</span></div>
+    </div>
+  </nav>
+
+  <!-- CONTENT AREA -->
+  <div class="content-panel" id="contentPanel">
+
+    <!-- ══════════ TAB 01 IDENTITY ══════════ -->
+    <div class="tab-pane active" id="t-identity">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">01</span>
+          <span class="pane-title">Business Identity &amp; Registration</span>
+          <div class="src-tags"><span class="src gov">SSM / CCM</span><span class="src priv">MyData</span><span class="src gov">ROC / ROB</span></div>
+          <span class="chip pending" data-mod-chip="identity"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Corporate registry verification — legal existence, status and address</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Entity Snapshot</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Entity Status</span><div class="gc-v grn">Active</div></div>
+            <div class="gc"><span class="gc-l">Incorporation Date</span><div class="gc-v">11 Apr 2019</div></div>
+            <div class="gc"><span class="gc-l">Entity Type</span><div class="gc-v">Private Limited (Sdn Bhd)</div></div>
+            <div class="gc"><span class="gc-l">Paid-up Capital</span><div class="gc-v mono">RM 500,000</div></div>
+            <div class="gc"><span class="gc-l">Reg. Number (ROC)</span><div class="gc-v mono">201901012345</div></div>
+            <div class="gc"><span class="gc-l">Business Nature</span><div class="gc-v">Wholesale Trade</div></div>
+            <div class="gc"><span class="gc-l">MSIC Code</span><div class="gc-v mono">46900</div></div>
+            <div class="gc"><span class="gc-l">Annual Return Filed</span><div class="gc-v">2025 — current</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Addresses</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>Registered Address (SSM)</td><td><b>Unit 12-A, Commerce Tower, Kuala Lumpur 50480</b></td></tr>
+            <tr><td>Operating Address</td><td><b>Lot 7, Industrial Park, Klang, Selangor 41150</b> <span style="color:var(--amb);font-size:11px;font-weight:600;margin-left:6px">⚠ Differs from registered</span></td></tr>
+            <tr><td>Address Proof</td><td>Utility bill (TNB) — 3 months, matches operating address</td></tr>
+            <tr><td>Verification Status</td><td><span class="chip review"><span class="dot"></span>Review — operating address mismatch</span></td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Entity exists &amp; is active in corporate registry</div><div class="chk-val">SSM e-Info returned <b>ACTIVE</b> status as at report date</div></div><button class="pill pass" data-mod="identity" data-chk="ssm_status"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Legal name &amp; registration number match application</div><div class="chk-val">Exact string match on submitted registration number and company name</div></div><button class="pill pass" data-mod="identity" data-chk="ssm_match"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">MSIC business activity declared &amp; consistent</div><div class="chk-val">MSIC 46900 on file; matches stated business purpose and account activity</div></div><button class="pill pass" data-mod="identity" data-chk="msic"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Paid-up capital &amp; annual return current</div><div class="chk-val">Latest annual return filed 2025; capital RM 500,000 confirmed</div></div><button class="pill pass" data-mod="identity" data-chk="ar"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="review"><div><div class="chk-label">Operating address verified &amp; matches registry</div><div class="chk-val">Operating address differs from SSM registered address</div><div class="chk-note">⚠ Obtain signed tenancy agreement or additional proof. Update SSM if permanent change.</div></div><button class="pill review" data-mod="identity" data-chk="address"><span class="dot"></span><span>Review</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 02 UBO ══════════ -->
+    <div class="tab-pane" id="t-ubo">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">02</span>
+          <span class="pane-title">Directors, Shareholders &amp; Beneficial Owners</span>
+          <div class="src-tags"><span class="src gov">SSM / CCM</span><span class="src priv">25% UBO threshold</span></div>
+          <span class="chip pending" data-mod-chip="ubo"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Identify &amp; verify all controllers — legal, beneficial &amp; indirect — at the 25% ownership threshold</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Ownership &amp; Control Structure</h4></div>
+        <div class="block-body">
+          <div class="party-row"><div class="pava a">AR</div><div class="pm"><b>Director A — Resident Individual</b><span>Director &amp; Shareholder · Equity 55% · Appointed 2019</span></div><div class="ptags"><span class="ptag blue">UBO ✓</span><span class="ptag grn">NRIC verified</span><span class="ptag">Authorised signatory</span></div></div>
+          <div class="party-row"><div class="pava b">BT</div><div class="pm"><b>Director B — Resident Individual</b><span>Director &amp; Shareholder · Equity 30% · Appointed 2019</span></div><div class="ptags"><span class="ptag blue">UBO ✓</span><span class="ptag grn">NRIC verified</span><span class="ptag">Authorised signatory</span></div></div>
+          <div class="party-row"><div class="pava c">HC</div><div class="pm"><b>Holding Company Sdn Bhd</b><span>Corporate shareholder · Equity 15% · Below 25% UBO threshold</span></div><div class="ptags"><span class="ptag">Below threshold</span><span class="ptag">UBO chain unwrapped</span></div></div>
+          <div class="party-row"><div class="pava d">GR</div><div class="pm"><b>Director A's Spouse</b><span>Not a shareholder — PEP-by-association check required (see Module 07)</span></div><div class="ptags"><span class="ptag amb">RCA — verify PEP link</span></div></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Control &amp; Mandate</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>Authorised Signatories</td><td><b>Director A &amp; Director B</b> — any one to sign</td></tr>
+            <tr><td>Board Resolution</td><td><b>Obtained</b> — dated 05 Jun 2026, duly witnessed</td></tr>
+            <tr><td>Nominee / Silent Controller</td><td>None declared; confirmation obtained on customer declaration form</td></tr>
+            <tr><td>UBO (natural persons)</td><td><b>Director A (55%)</b> and <b>Director B (30%)</b> confirmed as natural persons</td></tr>
+            <tr><td>Control beyond shareholding</td><td>No veto rights, put/call options or side agreements identified</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">All UBOs ≥ 25% identified &amp; documented</div><div class="chk-val">Director A (55%) and Director B (30%) verified as natural-person UBOs</div></div><button class="pill pass" data-mod="ubo" data-chk="ubo_id"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Control test beyond shareholding applied</div><div class="chk-val">Declaration confirmed no hidden controllers; no nominee arrangements identified</div></div><button class="pill pass" data-mod="ubo" data-chk="control"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Board / directors' resolution obtained</div><div class="chk-val">Mandate &amp; authorised signatories captured; board resolution on file</div></div><button class="pill pass" data-mod="ubo" data-chk="resolution"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 03 eKYC ══════════ -->
+    <div class="tab-pane" id="t-ekyc">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">03</span>
+          <span class="pane-title">Identity Verification (e-KYC)</span>
+          <div class="src-tags"><span class="src gov">JPN — MyKad</span><span class="src priv">BNM e-KYC PD</span></div>
+          <span class="chip pending" data-mod-chip="ekyc"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Biometric &amp; document verification for all directors and authorised signatories</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Director A — Identity Verification</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Full Name (as per IC)</span><div class="gc-v">Director A Bin Director</div></div>
+            <div class="gc"><span class="gc-l">NRIC (12-digit)</span><div class="gc-v mono">800101-14-5555</div></div>
+            <div class="gc"><span class="gc-l">Date of Birth</span><div class="gc-v">01 Jan 1980</div></div>
+            <div class="gc"><span class="gc-l">Nationality</span><div class="gc-v">Malaysian (Citizen)</div></div>
+            <div class="gc"><span class="gc-l">JPN Validation</span><div class="gc-v grn">Passed</div></div>
+            <div class="gc"><span class="gc-l">Liveness Check</span><div class="gc-v grn">Passed (passive)</div></div>
+            <div class="gc"><span class="gc-l">Face Match Score</span><div class="gc-v mono grn">97.3%</div></div>
+            <div class="gc"><span class="gc-l">Document Tamper</span><div class="gc-v grn">Not detected</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Director B — Identity Verification</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Full Name (as per IC)</span><div class="gc-v">Director B Binti Director</div></div>
+            <div class="gc"><span class="gc-l">NRIC (12-digit)</span><div class="gc-v mono">820315-06-4444</div></div>
+            <div class="gc"><span class="gc-l">Date of Birth</span><div class="gc-v">15 Mar 1982</div></div>
+            <div class="gc"><span class="gc-l">Nationality</span><div class="gc-v">Malaysian (Citizen)</div></div>
+            <div class="gc"><span class="gc-l">JPN Validation</span><div class="gc-v grn">Passed</div></div>
+            <div class="gc"><span class="gc-l">Liveness Check</span><div class="gc-v grn">Passed (passive)</div></div>
+            <div class="gc"><span class="gc-l">Face Match Score</span><div class="gc-v mono grn">94.8%</div></div>
+            <div class="gc"><span class="gc-l">Document Tamper</span><div class="gc-v grn">Not detected</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">MyKad / NRIC validated via JPN</div><div class="chk-val">12-digit checksum &amp; JPN API validation passed for all authorised signatories</div></div><button class="pill pass" data-mod="ekyc" data-chk="mykad"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Biometric liveness &amp; 1:1 face match</div><div class="chk-val">Passive liveness passed; face-match scores above 90% threshold for both signatories</div></div><button class="pill pass" data-mod="ekyc" data-chk="liveness"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Document authenticity — tamper &amp; expiry</div><div class="chk-val">No digital or physical tampering detected; MRZ consistent; documents are current</div></div><button class="pill pass" data-mod="ekyc" data-chk="tamper"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 04 CCRIS ══════════ -->
+    <div class="tab-pane" id="t-ccris">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">04</span>
+          <span class="pane-title">CCRIS — Central Credit Reference Information System</span>
+          <div class="src-tags"><span class="src gov">BNM · CCRIS</span><span class="src priv">eCCRIS Portal</span></div>
+          <span class="chip pending" data-mod-chip="ccris"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Credit history, outstanding facilities, repayment conduct, directors' personal credit &amp; application enquiries</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>CCRIS Report Summary</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Subject Type</span><div class="gc-v">Company (ROC)</div></div>
+            <div class="gc"><span class="gc-l">Report Date</span><div class="gc-v">17 Jun 2026</div></div>
+            <div class="gc"><span class="gc-l">Total Facilities</span><div class="gc-v">4 accounts</div></div>
+            <div class="gc"><span class="gc-l">Total Outstanding</span><div class="gc-v mono">RM 3,200,000</div></div>
+            <div class="gc"><span class="gc-l">Total Credit Limit</span><div class="gc-v mono">RM 4,500,000</div></div>
+            <div class="gc"><span class="gc-l">Utilisation Rate</span><div class="gc-v amb">71%</div></div>
+            <div class="gc"><span class="gc-l">Special Attention Accounts</span><div class="gc-v grn">None</div></div>
+            <div class="gc"><span class="gc-l">Rescheduled / Restructured</span><div class="gc-v grn">None</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Outstanding Credit Facilities — Company</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Lender</th><th>Facility Type</th><th>Limit (RM)</th><th>Outstanding (RM)</th><th>Instalment (RM)</th><th>Collateral</th><th>Status</th><th>12-Month Conduct (oldest → newest)</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><b>Bank A</b></td><td><span class="ftype">Term Loan</span></td>
+                <td class="right mono">1,500,000</td><td class="right mono">1,100,000</td><td class="right mono">18,500</td>
+                <td>Property charge</td><td><span class="fstat active">Active</span></td>
+                <td><div class="cstrip">
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c1">1</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                </div></td>
+              </tr>
+              <tr>
+                <td><b>Bank B</b></td><td><span class="ftype">Overdraft</span></td>
+                <td class="right mono">800,000</td><td class="right mono">620,000</td><td class="right mono">—</td>
+                <td>Personal guarantee</td><td><span class="fstat active">Active</span></td>
+                <td><div class="cstrip">
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                </div></td>
+              </tr>
+              <tr>
+                <td><b>Fin. Co. C</b></td><td><span class="ftype amb">Hire Purchase</span></td>
+                <td class="right mono">1,200,000</td><td class="right mono">980,000</td><td class="right mono">22,000</td>
+                <td>Vehicle charge</td><td><span class="fstat active">Active</span></td>
+                <td><div class="cstrip">
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                </div></td>
+              </tr>
+              <tr>
+                <td><b>Bank D</b></td><td><span class="ftype red">Trade Finance</span></td>
+                <td class="right mono">1,000,000</td><td class="right mono">500,000</td><td class="right mono">—</td>
+                <td>Debtors</td><td><span class="fstat active">Active</span></td>
+                <td><div class="cstrip">
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                  <div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div>
+                </div></td>
+              </tr>
+            </tbody>
+          </table>
+          <div style="padding:7px 12px;background:var(--surf);border-top:1px solid var(--line);font-size:10.5px;color:var(--muted2)">Conduct code: <b>0</b> = paid on time · <b>1</b> = 1 month overdue · <b>2</b> = 2 months · <b>3+</b> = serious delinquency. Updated monthly by BNM.</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Directors' Personal Credit (Linkage Check)</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Director</th><th>Personal Facilities</th><th>Outstanding (RM)</th><th>12-Month Conduct</th><th>Bankruptcy</th></tr></thead>
+            <tbody>
+              <tr><td><b>Director A</b></td><td>Housing loan, 1 credit card</td><td class="right mono">480,000</td>
+                <td><div class="cstrip"><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div></div></td>
+                <td style="color:var(--grn);font-weight:600">None</td></tr>
+              <tr><td><b>Director B</b></td><td>Housing loan</td><td class="right mono">290,000</td>
+                <td><div class="cstrip"><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div><div class="cm c0">0</div></div></td>
+                <td style="color:var(--grn);font-weight:600">None</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Credit Application Enquiries — Last 12 Months</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Institution</th><th>Enquiry Date</th><th>Product</th><th>Amount (RM)</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td>Bank A</td><td>Mar 2026</td><td>Working Capital</td><td class="right mono">1,000,000</td><td><span class="fstat active">Approved</span></td></tr>
+              <tr><td>Bank B</td><td>Nov 2025</td><td>Trade Finance</td><td class="right mono">500,000</td><td><span class="fstat active">Approved</span></td></tr>
+            </tbody>
+          </table>
+          <div style="padding:7px 12px;background:var(--surf);border-top:1px solid var(--line);font-size:10.5px;color:var(--muted2)">2 enquiries in 12 months — no evidence of credit-hungry behaviour. Review typically triggered at ≥5 enquiries within 6 months.</div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>CCRIS Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Total aggregate outstanding exposure</div><div class="chk-val">RM 3.2m across 4 lenders — within normal range for facility size requested</div></div><button class="pill pass" data-mod="ccris" data-chk="ccris_out"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="review"><div><div class="chk-label">12-month repayment conduct</div><div class="chk-val">1 late payment 5 months ago on Bank A term loan; current since</div><div class="chk-note">⚠ Minor delinquency — within most lenders' tolerance. Note in credit memo and obtain customer explanation.</div></div><button class="pill review" data-mod="ccris" data-chk="ccris_conduct"><span class="dot"></span><span>Review</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Special Attention Accounts (SAA)</div><div class="chk-val">No accounts under SAA or close monitoring by any financial institution</div></div><button class="pill pass" data-mod="ccris" data-chk="ccris_saa"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Rescheduled &amp; Restructured (R&amp;R) accounts</div><div class="chk-val">No R&amp;R facilities on record for company or linked directors</div></div><button class="pill pass" data-mod="ccris" data-chk="ccris_rnr"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Credit application enquiries (12 months)</div><div class="chk-val">2 enquiries — no signs of distressed credit-seeking or multiple simultaneous applications</div></div><button class="pill pass" data-mod="ccris" data-chk="ccris_apps"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Directors' personal credit conduct</div><div class="chk-val">Both directors have clean personal conduct — all monthly codes 0 for 12 months; no bankruptcy</div></div><button class="pill pass" data-mod="ccris" data-chk="ccris_dir"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 05 BUREAU ══════════ -->
+    <div class="tab-pane" id="t-bureau">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">05</span>
+          <span class="pane-title">Credit Bureau Report &amp; SME Score</span>
+          <div class="src-tags"><span class="src priv">CTOS / RAM / Experian</span><span class="src priv">CRA Act 2010</span></div>
+          <span class="chip pending" data-mod-chip="bureau"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Licensed Credit Reporting Agency — score, SME blended rating, score drivers, litigation &amp; trade references</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Credit Scores</h4></div>
+        <div class="block-body" style="padding:16px">
+          <div class="g4" style="margin-bottom:14px">
+            <div class="gc"><span class="gc-l">Entity Score</span><div class="gc-v mono grn">742 / 850</div></div>
+            <div class="gc"><span class="gc-l">Risk Band</span><div class="gc-v grn">Low Risk</div></div>
+            <div class="gc"><span class="gc-l">Score Date</span><div class="gc-v">17 Jun 2026</div></div>
+            <div class="gc"><span class="gc-l">Score Trend (3m)</span><div class="gc-v grn">↑ +12 pts</div></div>
+          </div>
+          <div style="font-size:10.5px;color:var(--muted2);font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px">Score Scale: 300 (highest risk) → 850 (lowest risk)</div>
+          <div class="sbar-wrap"><span class="sbar-label">Company</span><div class="sbar-track"><div class="sbar-fill" style="width:65%;background:var(--grn)"></div></div><span class="sbar-num" style="color:var(--grn)">742</span></div>
+          <div class="sbar-wrap"><span class="sbar-label">Director A</span><div class="sbar-track"><div class="sbar-fill" style="width:62%;background:var(--grn)"></div></div><span class="sbar-num" style="color:var(--grn)">718</span></div>
+          <div class="sbar-wrap"><span class="sbar-label">Director B</span><div class="sbar-track"><div class="sbar-fill" style="width:59%;background:var(--grn)"></div></div><span class="sbar-num" style="color:var(--grn)">694</span></div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>SME Blended Score</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">SME Blended Grade</span><div class="gc-v grn">B+</div></div>
+            <div class="gc"><span class="gc-l">Entity Type</span><div class="gc-v">Company (ROC)</div></div>
+            <div class="gc"><span class="gc-l">Score Components</span><div class="gc-v">ROC + 2 directors</div></div>
+            <div class="gc"><span class="gc-l">PD Estimate</span><div class="gc-v mono">0.8%</div></div>
+          </div>
+          <table class="dt" style="margin-top:1px">
+            <thead><tr><th>Score Driver</th><th>Observation</th><th>Impact</th></tr></thead>
+            <tbody>
+              <tr><td>Payment history</td><td>1 late payment (5m ago); all others clean</td><td style="color:var(--amb);font-weight:600">Slight negative</td></tr>
+              <tr><td>Credit utilisation</td><td>71% utilisation — moderately elevated</td><td style="color:var(--amb);font-weight:600">Moderate negative</td></tr>
+              <tr><td>Credit mix</td><td>Term loan + OD + HP + trade — healthy mix</td><td style="color:var(--grn);font-weight:600">Positive</td></tr>
+              <tr><td>Length of credit history</td><td>7 years since incorporation</td><td style="color:var(--grn);font-weight:600">Positive</td></tr>
+              <tr><td>New credit enquiries</td><td>2 enquiries in 12 months — normal</td><td style="color:var(--gry);font-weight:600">Neutral</td></tr>
+              <tr><td>SSM financials</td><td>Revenue &amp; profit growth 2022–2025</td><td style="color:var(--grn);font-weight:600">Positive</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Litigation &amp; Legal Records</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Winding-up Petitions</span><div class="gc-v grn">None</div></div>
+            <div class="gc"><span class="gc-l">Judgments / JID</span><div class="gc-v grn">None</div></div>
+            <div class="gc"><span class="gc-l">Legal Actions Filed</span><div class="gc-v grn">None</div></div>
+            <div class="gc"><span class="gc-l">Director Suits</span><div class="gc-v grn">None</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Entity bureau score — low risk</div><div class="chk-val">742/850 — above minimum threshold of 650; low-risk band</div></div><button class="pill pass" data-mod="bureau" data-chk="b_score"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">SME blended score (company + owners)</div><div class="chk-val">Blended grade B+ with estimated PD 0.8% — within acceptable range</div></div><button class="pill pass" data-mod="bureau" data-chk="b_sme"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Litigation &amp; legal search — clean</div><div class="chk-val">No winding-up, court judgments or legal actions on company or directors</div></div><button class="pill pass" data-mod="bureau" data-chk="b_lit"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Trade references &amp; supplier payment trend</div><div class="chk-val">Available trade payment data shows settlements within agreed credit terms</div></div><button class="pill pass" data-mod="bureau" data-chk="b_trade"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 06 SANCTIONS ══════════ -->
+    <div class="tab-pane" id="t-sanctions">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">06</span>
+          <span class="pane-title">Sanctions &amp; Targeted Financial Sanctions Screening</span>
+          <div class="src-tags"><span class="src gov">UNSCR Consolidated</span><span class="src gov">MOHA Domestic</span><span class="src priv">OFAC / EU</span></div>
+          <span class="chip pending" data-mod-chip="sanctions"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Screening under s.66B AMLA 2001 — entity, directors &amp; UBOs against all applicable lists</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Screening Results — All Subjects</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Subject</th><th>UNSCR 1267</th><th>UNSCR 1988</th><th>MOHA Domestic</th><th>OFAC SDN</th><th>EU Consolidated</th><th>Result</th></tr></thead>
+            <tbody>
+              <tr><td><b>Applicant Trading Sdn Bhd</b></td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td><span class="chip pass"><span class="dot"></span>Clear</span></td></tr>
+              <tr><td><b>Director A</b></td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td><span class="chip pass"><span class="dot"></span>Clear</span></td></tr>
+              <tr><td><b>Director B</b></td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td><span class="chip pass"><span class="dot"></span>Clear</span></td></tr>
+              <tr><td><b>Holding Company Sdn Bhd</b></td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td style="color:var(--grn)">No match</td><td><span class="chip pass"><span class="dot"></span>Clear</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Name Variation &amp; Fuzzy Match</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>Variation method</td><td>Transliteration, word-order permutations, phonetic matching (Soundex / Metaphone)</td></tr>
+            <tr><td>Aliases screened</td><td>3 name variants per subject</td></tr>
+            <tr><td>False-positive resolution</td><td>No false positives requiring manual review</td></tr>
+            <tr><td>List last updated</td><td>UNSCR: 15 Jun 2026 · MOHA: 12 Jun 2026 · OFAC: 17 Jun 2026</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Jurisdiction Risk</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Customer Jurisdiction</span><div class="gc-v">Malaysia — Low</div></div>
+            <div class="gc"><span class="gc-l">FATF Status</span><div class="gc-v grn">Broadly compliant</div></div>
+            <div class="gc"><span class="gc-l">Counterparty Countries</span><div class="gc-v">MY, SG, CN, TH</div></div>
+            <div class="gc"><span class="gc-l">High-Risk Nexus</span><div class="gc-v grn">None detected</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">UNSCR Consolidated List — all subjects</div><div class="chk-val">Entity + all directors/UBOs screened — no match on UNSCR 1267, 1988 or other regimes</div></div><button class="pill pass" data-mod="sanctions" data-chk="s_unscr"><span class="dot"></span><span>Clear</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">MOHA Domestic List (s.66B AMLA)</div><div class="chk-val">No match against Ministry of Home Affairs domestic terrorism / designated entities list</div></div><button class="pill pass" data-mod="sanctions" data-chk="s_moha"><span class="dot"></span><span>Clear</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">OFAC SDN &amp; EU Consolidated lists</div><div class="chk-val">No match on US OFAC or EU consolidated sanctions lists</div></div><button class="pill pass" data-mod="sanctions" data-chk="s_ofac"><span class="dot"></span><span>Clear</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Name variation &amp; fuzzy match</div><div class="chk-val">Transliteration and word-order variants screened — no matches across all subjects</div></div><button class="pill pass" data-mod="sanctions" data-chk="s_fuzzy"><span class="dot"></span><span>Clear</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">High-risk jurisdiction exposure</div><div class="chk-val">No nexus to FATF-listed or UNSCR-sanctioned jurisdictions in ownership or counterparties</div></div><button class="pill pass" data-mod="sanctions" data-chk="s_juri"><span class="dot"></span><span>Clear</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 07 PEP ══════════ -->
+    <div class="tab-pane" id="t-pep">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">07</span>
+          <span class="pane-title">PEP Screening — Politically Exposed Persons</span>
+          <div class="src-tags"><span class="src priv">PEP Database</span><span class="src priv">EDD trigger</span></div>
+          <span class="chip pending" data-mod-chip="pep"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Direct PEP, foreign PEP, international-organisation PEP &amp; relative / close-associate (RCA) screening</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>PEP Screening Results</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Subject</th><th>Domestic PEP</th><th>Foreign PEP</th><th>IO / Intl Org PEP</th><th>RCA (Relative / Close Associate)</th><th>Outcome</th></tr></thead>
+            <tbody>
+              <tr><td><b>Director A</b></td><td style="color:var(--grn)">None</td><td style="color:var(--grn)">None</td><td style="color:var(--grn)">None</td><td style="color:var(--amb);font-weight:600">⚠ Possible match</td><td><span class="chip review"><span class="dot"></span>Review</span></td></tr>
+              <tr><td><b>Director B</b></td><td style="color:var(--grn)">None</td><td style="color:var(--grn)">None</td><td style="color:var(--grn)">None</td><td style="color:var(--grn)">None</td><td><span class="chip pass"><span class="dot"></span>Clear</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>RCA Detail — Director A</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>PEP type</td><td>Relative / Close Associate (RCA) — potential family link</td></tr>
+            <tr><td>Match basis</td><td>Shared surname &amp; address match with a known domestic PEP (public official)</td></tr>
+            <tr><td>Action required</td><td><b>Verify relationship.</b> If confirmed: apply Enhanced Due Diligence, obtain senior management approval, capture source of wealth</td></tr>
+            <tr><td>EDD triggered</td><td>Conditional — pending confirmation of relationship</td></tr>
+            <tr><td>Cooling-off period</td><td>Former PEPs remain in scope for minimum 12 months after departure from public function</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Direct PEP — domestic, foreign &amp; IO</div><div class="chk-val">No party holds or has held a prominent public function (executive, legislative, judicial, military)</div></div><button class="pill pass" data-mod="pep" data-chk="p_direct"><span class="dot"></span><span>Clear</span></button></div>
+          <div class="chk-row" data-status="review"><div><div class="chk-label">PEP by association (RCA)</div><div class="chk-val">Possible RCA link identified for Director A — surname / address overlap with domestic PEP</div><div class="chk-note">⚠ Verify relationship with Director A. If confirmed: EDD + senior management approval + source of wealth declaration required.</div></div><button class="pill review" data-mod="pep" data-chk="p_rca"><span class="dot"></span><span>Review</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 08 ADVERSE ══════════ -->
+    <div class="tab-pane" id="t-adverse">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">08</span>
+          <span class="pane-title">Adverse Media, Insolvency &amp; Negative Records</span>
+          <div class="src-tags"><span class="src gov">MdI — Insolvency</span><span class="src gov">BNM — DCHEQS</span><span class="src priv">News / Open Web</span></div>
+          <span class="chip pending" data-mod-chip="adverse"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Bankruptcy, winding-up, dishonoured cheques, adverse news &amp; internal watchlist</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Insolvency Search (MdI)</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Company — Winding Up</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Company — Receivership</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Director A — Bankruptcy</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Director B — Bankruptcy</span><div class="gc-v grn">No record</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Dishonoured Cheques (BNM DCHEQS)</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Entity — DCHEQS</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Director A — DCHEQS</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Director B — DCHEQS</span><div class="gc-v grn">No record</div></div>
+            <div class="gc"><span class="gc-l">Accounts Screened</span><div class="gc-v">Cheque / Current accounts</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Adverse Media &amp; Internal Records</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>Search scope</td><td>Company name, director names, registration number — local &amp; regional news databases</td></tr>
+            <tr><td>Search period</td><td>Last 5 years (Jan 2021 – Jun 2026)</td></tr>
+            <tr><td>Relevant negative hits</td><td style="color:var(--grn);font-weight:600">None found</td></tr>
+            <tr><td>Fraud / AML-related news</td><td style="color:var(--grn);font-weight:600">None found</td></tr>
+            <tr><td>Internal blacklist</td><td style="color:var(--grn);font-weight:600">No record — no prior decline, fraud marker or involuntary exit</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Insolvency &amp; winding-up search</div><div class="chk-val">No bankruptcy on directors; company not subject to winding-up or receivership</div></div><button class="pill pass" data-mod="adverse" data-chk="a_insol"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Dishonoured cheques (BNM DCHEQS)</div><div class="chk-val">No dishonoured cheque record for entity or directors</div></div><button class="pill pass" data-mod="adverse" data-chk="a_dcheqs"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Adverse media &amp; negative news</div><div class="chk-val">No credible adverse media on entity or controlling parties over 5-year window</div></div><button class="pill pass" data-mod="adverse" data-chk="a_media"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Internal blacklist &amp; prior exits</div><div class="chk-val">No prior decline, fraud marker, involuntary closure or relationship exit on record</div></div><button class="pill pass" data-mod="adverse" data-chk="a_int"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 09 SOF ══════════ -->
+    <div class="tab-pane" id="t-sof">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">09</span>
+          <span class="pane-title">Financial Profile &amp; Source of Funds / Wealth</span>
+          <div class="src-tags"><span class="src priv">SoF / SoW</span><span class="src priv">FATCA / CRS</span></div>
+          <span class="chip pending" data-mod-chip="sof"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Business financials, expected transaction profile, tax status &amp; cash usage</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Business Financial Summary — 3 Years</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Financial Year</th><th>Revenue (RM)</th><th>Gross Profit</th><th>Net Profit</th><th>Total Assets</th><th>Net Worth</th><th>Gearing</th></tr></thead>
+            <tbody>
+              <tr><td><b>FY 2025</b></td><td class="right mono">12,400,000</td><td class="right mono">2,480,000</td><td class="right mono">820,000</td><td class="right mono">8,200,000</td><td class="right mono">2,100,000</td><td class="right">1.9×</td></tr>
+              <tr><td><b>FY 2024</b></td><td class="right mono">10,800,000</td><td class="right mono">2,160,000</td><td class="right mono">710,000</td><td class="right mono">7,400,000</td><td class="right mono">1,820,000</td><td class="right">2.1×</td></tr>
+              <tr><td><b>FY 2023</b></td><td class="right mono">9,100,000</td><td class="right mono">1,820,000</td><td class="right mono">590,000</td><td class="right mono">6,500,000</td><td class="right mono">1,540,000</td><td class="right">2.3×</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Expected Transaction Profile</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Annual Turnover (projected)</span><div class="gc-v mono">RM 13,000,000</div></div>
+            <div class="gc"><span class="gc-l">Monthly Credit Turnover</span><div class="gc-v mono">RM 900k – 1.2m</div></div>
+            <div class="gc"><span class="gc-l">Main Counterparties</span><div class="gc-v">MY, SG, CN distributors</div></div>
+            <div class="gc"><span class="gc-l">Cash Transactions</span><div class="gc-v grn">Low — &lt; 5%</div></div>
+            <div class="gc"><span class="gc-l">CTR Threshold</span><div class="gc-v mono">RM 25,000</div></div>
+            <div class="gc"><span class="gc-l">High-Value Transfers</span><div class="gc-v">Intl trade payments</div></div>
+            <div class="gc"><span class="gc-l">Source of Funds</span><div class="gc-v">Trading revenue, debtors</div></div>
+            <div class="gc"><span class="gc-l">Loan Purpose Verified</span><div class="gc-v grn">Consistent with business</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Tax Status &amp; FATCA / CRS</h4></div>
+        <div class="block-body">
+          <table class="kv">
+            <tr><td>Tax residency (entity)</td><td><b>Malaysia only</b> — Self-certification obtained</td></tr>
+            <tr><td>Tax residency (Directors)</td><td><b>Malaysia only</b> — Self-certification obtained from both</td></tr>
+            <tr><td>FATCA status</td><td>Non-US person — no FATCA reporting required</td></tr>
+            <tr><td>CRS reportable account</td><td>Malaysia only — no CRS exchange triggered</td></tr>
+            <tr><td>Tax compliance</td><td>Filing current; no outstanding tax arrears declared</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Source of funds &amp; wealth corroborated</div><div class="chk-val">Trading revenue, statements &amp; financials consistent with declared source; loan purpose verified</div></div><button class="pill pass" data-mod="sof" data-chk="sf_sof"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">FATCA / CRS self-certification</div><div class="chk-val">Tax residency declared as Malaysia only; no FATCA or CRS exchange obligation</div></div><button class="pill pass" data-mod="sof" data-chk="sf_fatca"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Expected transaction profile established</div><div class="chk-val">Anticipated monthly turnover, counterparties &amp; cash intensity captured for ongoing monitoring</div></div><button class="pill pass" data-mod="sof" data-chk="sf_profile"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Cash intensity &amp; CTR sensitivity</div><div class="chk-val">Low cash-dependency; CTR threshold of RM 25,000 flagged in transaction monitoring setup</div></div><button class="pill pass" data-mod="sof" data-chk="sf_ctr"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══════════ TAB 10 RBA ══════════ -->
+    <div class="tab-pane" id="t-rba">
+      <div class="pane-header">
+        <div class="pane-title-row">
+          <span class="pane-num">10</span>
+          <span class="pane-title">Risk Rating &amp; CDD Outcome</span>
+          <div class="src-tags"><span class="src priv">RBA Model</span><span class="src priv">Periodic KYC</span></div>
+          <span class="chip pending" data-mod-chip="rba"><span class="dot"></span>Pending</span>
+        </div>
+        <div class="pane-sub">Composite risk score, CDD level assignment, review cadence &amp; perpetual monitoring setup</div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Risk Factor Matrix</h4></div>
+        <div class="block-body" style="overflow-x:auto">
+          <table class="dt">
+            <thead><tr><th>Risk Factor</th><th>Assessment</th><th>Weight</th><th>Score</th><th>Observation</th></tr></thead>
+            <tbody>
+              <tr><td>Customer type &amp; structure</td><td><span class="chip pass"><span class="dot"></span>Low</span></td><td>20%</td><td class="mono">2 / 10</td><td>Resident-owned SME; no complex structure</td></tr>
+              <tr><td>Geographic / jurisdiction</td><td><span class="chip pass"><span class="dot"></span>Low</span></td><td>15%</td><td class="mono">1 / 10</td><td>Malaysia-based; low-risk FATF jurisdiction</td></tr>
+              <tr><td>Product / facility type</td><td><span class="chip pass"><span class="dot"></span>Low</span></td><td>15%</td><td class="mono">3 / 10</td><td>Standard working capital — no exotic structure</td></tr>
+              <tr><td>Delivery / onboarding channel</td><td><span class="chip pass"><span class="dot"></span>Low</span></td><td>10%</td><td class="mono">2 / 10</td><td>Branch-initiated with digital ID verification</td></tr>
+              <tr><td>Credit conduct</td><td><span class="chip review"><span class="dot"></span>Medium</span></td><td>20%</td><td class="mono">5 / 10</td><td>1 late payment 5m ago; 71% utilisation</td></tr>
+              <tr><td>PEP / sanctions exposure</td><td><span class="chip review"><span class="dot"></span>Medium</span></td><td>20%</td><td class="mono">4 / 10</td><td>Possible RCA — pending confirmation</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>CDD Outcome &amp; Monitoring</h4></div>
+        <div class="block-body">
+          <div class="g4">
+            <div class="gc"><span class="gc-l">Overall Risk Rating</span><div class="gc-v amb">Medium</div></div>
+            <div class="gc"><span class="gc-l">CDD Level Assigned</span><div class="gc-v">Standard CDD</div></div>
+            <div class="gc"><span class="gc-l">Periodic Review Cadence</span><div class="gc-v">Every 24 months</div></div>
+            <div class="gc"><span class="gc-l">Re-screen Trigger</span><div class="gc-v">On list update / event</div></div>
+          </div>
+          <table class="kv" style="margin-top:1px">
+            <tr><td>EDD required?</td><td>Conditional — triggered if PEP RCA confirmed</td></tr>
+            <tr><td>Senior approval required?</td><td>If EDD triggered — yes (Head of Compliance or above)</td></tr>
+            <tr><td>Transaction monitoring</td><td>Medium-sensitivity; thresholds aligned to expected transaction profile</td></tr>
+            <tr><td>STR obligation</td><td>Active — any suspicious pattern to be reported to BNM FIU within regulatory timeline</td></tr>
+            <tr><td>Maker–checker status</td><td>Maker (RM) submitted; awaiting Checker (AMLCO) approval</td></tr>
+          </table>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="block-head"><h4>Verification Checks</h4></div>
+        <div class="block-body">
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Customer risk rating computed via RBA model</div><div class="chk-val">Weighted model across customer, geography, product, delivery, conduct &amp; PEP factors</div></div><button class="pill pass" data-mod="rba" data-chk="r_score"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">CDD level correctly assigned</div><div class="chk-val">Standard CDD assigned; EDD queued pending PEP RCA confirmation</div></div><button class="pill pass" data-mod="rba" data-chk="r_cdd"><span class="dot"></span><span>Verified</span></button></div>
+          <div class="chk-row" data-status="pass"><div><div class="chk-label">Periodic review &amp; pKYC triggers set</div><div class="chk-val">24-month review scheduled; event-driven re-screen on sanctions update or material change</div></div><button class="pill pass" data-mod="rba" data-chk="r_review"><span class="dot"></span><span>Verified</span></button></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end content-panel -->
+</div><!-- end app-body -->
+
+
+<div class="signoff-bar"><b>Four-eyes control:</b> Maker (RM) submits — Checker (AMLCO) must independently approve. Every status change is recorded with user, timestamp and source in the immutable audit trail.</div>
+
+<div class="toast" id="toast"><span class="toast-dot"></span><span id="toastMsg"></span></div>
+
+<script>
+const SL={pass:'Verified',review:'Review',flag:'Flagged',pending:'Pending'};
+const CYCLE={pass:'review',review:'flag',flag:'pending',pending:'pass'};
+
+const MODS={
+  identity:['ssm_status','ssm_match','msic','ar','address'],
+  ubo:['ubo_id','control','resolution'],
+  ekyc:['mykad','liveness','tamper'],
+  ccris:['ccris_out','ccris_conduct','ccris_saa','ccris_rnr','ccris_apps','ccris_dir'],
+  bureau:['b_score','b_sme','b_lit','b_trade'],
+  sanctions:['s_unscr','s_moha','s_ofac','s_fuzzy','s_juri'],
+  pep:['p_direct','p_rca'],
+  adverse:['a_insol','a_dcheqs','a_media','a_int'],
+  sof:['sf_sof','sf_fatca','sf_profile','sf_ctr'],
+  rba:['r_score','r_cdd','r_review']
+};
+const WT={
+  ssm_status:5,ssm_match:5,msic:2,ar:2,address:3,
+  ubo_id:6,control:5,resolution:3,
+  mykad:5,liveness:4,tamper:3,
+  ccris_out:4,ccris_conduct:5,ccris_saa:7,ccris_rnr:6,ccris_apps:3,ccris_dir:3,
+  b_score:4,b_sme:4,b_lit:6,b_trade:2,
+  s_unscr:10,s_moha:10,s_ofac:5,s_fuzzy:4,s_juri:5,
+  p_direct:7,p_rca:6,
+  a_insol:7,a_dcheqs:4,a_media:5,a_int:5,
+  sf_sof:5,sf_fatca:3,sf_profile:3,sf_ctr:2,
+  r_score:4,r_cdd:3,r_review:2
+};
+
+// Tab switching
+const navBtns=document.querySelectorAll('.navbtn');
+navBtns.forEach(b=>{
+  b.addEventListener('click',()=>{
+    navBtns.forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');
+    document.querySelectorAll('.tab-pane').forEach(p=>p.classList.remove('active'));
+    document.getElementById(b.dataset.tab).classList.add('active');
+    document.getElementById('contentPanel').scrollTop=0;
+  });
+});
+
+// Pill interactions
+function getStatus(p){
+  return p.classList.contains('pass')?'pass':p.classList.contains('review')?'review':p.classList.contains('flag')?'flag':'pending';
+}
+document.querySelectorAll('.pill[data-chk]').forEach(p=>{
+  p.addEventListener('click',e=>{
+    e.stopPropagation();
+    const cur=getStatus(p);
+    const nxt=CYCLE[cur];
+    p.className='pill '+nxt;
+    p.innerHTML='<span class="dot"></span><span>'+SL[nxt]+'</span>';
+    const row=p.closest('.chk-row');
+    if(row)row.dataset.status=nxt;
+    refreshMod(p.dataset.mod);
+    recompute();
+  });
+});
+
+function allStatuses(){
+  const o={};
+  document.querySelectorAll('.pill[data-chk]').forEach(p=>o[p.dataset.chk]=getStatus(p));
+  return o;
+}
+
+function modStatus(mod,sts){
+  const ss=MODS[mod].map(c=>sts[c]||'pending');
+  if(ss.includes('flag'))return'flag';
+  if(ss.includes('pending'))return'pending';
+  if(ss.includes('review'))return'review';
+  return'pass';
+}
+
+function refreshMod(mod){
+  const sts=allStatuses();
+  const st=modStatus(mod,sts);
+  // nav chip
+  const nc=document.getElementById('nc-'+mod);
+  if(nc){nc.className='nb-chip '+st;}
+  // pane chip
+  const pc=document.querySelector('[data-mod-chip="'+mod+'"]');
+  if(pc){pc.className='chip '+st;pc.innerHTML='<span class="dot"></span>'+SL[st];}
+}
+
+function recompute(){
+  const sts=allStatuses();
+  let cleared=0,total=0,open=0,rRaw=0,maxRaw=0;
+  let sancHit=false,pepHit=false;
+  Object.entries(WT).forEach(([id,w])=>{
+    total++;maxRaw+=w;
+    const s=sts[id]||'pending';
+    if(s==='pass')cleared++;
+    if(s==='flag'){rRaw+=w;open++;}
+    if(s==='review'){rRaw+=w*0.4;open++;}
+    if(['s_unscr','s_moha','s_ofac'].includes(id)&&s==='flag')sancHit=true;
+    if(['p_direct','p_rca'].includes(id)&&s==='flag')pepHit=true;
+  });
+  const idx=Math.round(rRaw/maxRaw*100);
+  const pct=cleared/total*100;
+
+  // nav score
+  document.getElementById('nsNum').textContent=idx;
+  const prog=document.getElementById('nsProgress');
+  prog.style.width=pct+'%';
+
+  let band,col,pillBg,pillCol,cdd,sanc;
+  if(sancHit){band='Prohibited';col='var(--red)';pillBg='var(--red-lt)';pillCol='var(--red)';cdd='Blocked';sanc='Match — freeze';}
+  else if(idx>=55||pepHit){band='High Risk';col='var(--red)';pillBg='var(--red-lt)';pillCol='var(--red)';cdd='Enhanced (EDD)';sanc=pepHit?'PEP confirmed':'Clear';}
+  else if(idx>=28){band='Medium Risk';col='var(--amb)';pillBg='var(--amb-lt)';pillCol='var(--amb)';cdd='Standard CDD';sanc='Clear';}
+  else{band='Low Risk';col='var(--grn)';pillBg='var(--grn-lt)';pillCol='var(--grn)';cdd='Standard CDD';sanc='Clear';}
+
+  document.getElementById('nsNum').style.color=col;
+  const nb=document.getElementById('nsBand');
+  nb.textContent=band;nb.style.background=pillBg;nb.style.color=pillCol;
+  prog.style.background=open>2?'var(--red)':open>0?'var(--amb)':'var(--grn)';
+  document.getElementById('nsCdd').textContent=cdd;
+  const ss=document.getElementById('nsSanc');
+  ss.textContent=sanc;
+  ss.style.color=sancHit?'var(--red)':pepHit?'var(--amb)':'var(--grn)';
+
+  // overall chip
+  const oc=document.getElementById('overallChip');
+  const allSt=Object.values(sts);
+  let ov='pass';
+  if(allSt.includes('pending'))ov='pending';
+  else if(sancHit||allSt.includes('flag'))ov='flag';
+  else if(allSt.includes('review'))ov='review';
+  oc.className='ov-chip '+ov;
+  const otxt={pass:'Verification complete',pending:'Pending verification',review:'Items for review',flag:'Action required'};
+  document.getElementById('overallTxt').textContent=otxt[ov];
+
+  // decision
+  document.querySelectorAll('.dbt').forEach(b=>b.classList.remove('rec'));
+  let rec,recBtn;
+  if(sancHit){rec='Confirmed sanctions match — <b>freeze funds and file report</b> with BNM FIU. Do not proceed.';recBtn='decline';}
+  else if(pepHit){rec='PEP confirmed — proceed only with <b>Enhanced Due Diligence</b> and senior management approval.';recBtn='edd';}
+  else if(open>2){rec=`<b>${open} open items</b> — refer to Compliance to clear before credit decision.`;recBtn='refer';}
+  else if(open>0){rec=`${open} item${open>1?'s require':' requires'} attention — address review items and note in credit memo.`;recBtn='refer';}
+  else if(allSt.includes('pending')){rec='Complete all modules before making a decision.';recBtn=null;}
+  else{rec='All checks clear — applicant is <b>cleared to proceed</b> to credit assessment.';recBtn='approve';}
+  document.getElementById('decRec').innerHTML=rec;
+  if(recBtn)document.querySelector('.dbt[data-dec="'+recBtn+'"]').classList.add('rec');
+}
+
+// Decision buttons
+const DMSG={approve:'Approved — routed to credit assessment',edd:'EDD requested — escalated',refer:'Referred to Compliance / AMLCO',decline:'Application declined — audit recorded'};
+document.querySelectorAll('.dbt').forEach(b=>b.addEventListener('click',()=>toast(DMSG[b.dataset.dec])));
+
+// Init all nav chips
+Object.keys(MODS).forEach(m=>refreshMod(m));
+recompute();
+
+// Toast
+let tt;
+function toast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');clearTimeout(tt);
+  tt=setTimeout(()=>t.classList.remove('show'),2600);
+}
+</script>
+</body>
+</html>
